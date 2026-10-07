@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, MapPin, MessageCircle } from "lucide-react";
+import { GroupFooter } from "@/components/group-footer";
+import { company, companyJsonLd, companyUrl, glampingSiteUrl, jeepSiteUrl, serializeJsonLd } from "@/lib/company";
 import styles from "./page.module.css";
 
-const accommodationUrl = "https://glamping.shakilagrup.com";
-const jeepUrl = "https://jeep.shakilagrup.com";
+const accommodationUrl = glampingSiteUrl;
+const jeepUrl = jeepSiteUrl;
 const adminWhatsapp = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP ?? "085148357152";
 const whatsappUrl = `https://wa.me/62${adminWhatsapp.replace(/\D/g, "").replace(/^0/, "")}`;
 
@@ -13,8 +15,22 @@ export const metadata: Metadata = {
   title: {
     absolute: "Shakila Grup | Penginapan & Tour Jeep di Nepal van Java",
   },
-  description:
-    "Portal resmi Shakila Grup untuk Glamping, Homestay, dan Tour Jeep di Nepal van Java.",
+  description: company.description,
+  alternates: { canonical: `${companyUrl}/` },
+  openGraph: {
+    type: "website",
+    url: `${companyUrl}/`,
+    siteName: company.name,
+    title: "Shakila Grup | Hospitality & Travel in Nepal van Java",
+    description: company.description,
+    locale: "id_ID",
+    images: [{ url: `${companyUrl}/media/client/video/glamping-deluxe-poster.webp`, alt: "Shakila Grup di Nepal van Java" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shakila Grup | Hospitality & Travel in Nepal van Java",
+    description: company.description,
+  },
 };
 
 const businesses = [
@@ -53,6 +69,7 @@ const businesses = [
 export default function GroupLandingPage() {
   return (
     <div className={styles.page}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(companyJsonLd) }} />
       <header className={styles.header}>
         <Link className={styles.logo} href="/" aria-label="Beranda Shakila Grup">
           <Image src="/shakila-logo-transparent-clean.png" alt="Logo Shakila Grup" width={176} height={96} priority />
@@ -61,6 +78,7 @@ export default function GroupLandingPage() {
           <a href="#tentang">Tentang</a>
           <a href="#bisnis">Bisnis Kami</a>
           <a href="#lokasi">Lokasi</a>
+          <Link href="/company">Perusahaan</Link>
         </nav>
         <a className={styles.contact} href={whatsappUrl} target="_blank" rel="noreferrer">
           <MessageCircle aria-hidden="true" />
@@ -193,28 +211,7 @@ export default function GroupLandingPage() {
         </section>
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.footerBrand}>
-          <Image src="/shakila-logo-transparent-clean.png" alt="Logo Shakila Grup" width={196} height={107} />
-          <p>Penginapan dan perjalanan Jeep di sekitar Nepal van Java.</p>
-        </div>
-        <div className={styles.footerNav}>
-          <div>
-            <strong>Bisnis</strong>
-            <a href={`${accommodationUrl}/#glamping`}>Glamping</a>
-            <a href={`${accommodationUrl}/#homestay`}>Homestay</a>
-            <a href={jeepUrl}>Tour Jeep</a>
-          </div>
-          <div>
-            <strong>Hubungi</strong>
-            <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp Admin</a>
-          </div>
-        </div>
-        <div className={styles.footerBottom}>
-          <span>© 2026 Shakila Grup</span>
-          <span>Nepal van Java · Indonesia</span>
-        </div>
-      </footer>
+      <GroupFooter whatsappUrl={whatsappUrl} />
     </div>
   );
 }

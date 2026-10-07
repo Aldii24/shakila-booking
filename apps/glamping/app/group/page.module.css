@@ -410,6 +410,16 @@
   line-height: 1.7;
 }
 
+.footerBrand .footerIdentity {
+  margin-top: 1.25rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.86rem;
+}
+
+.footerIdentity a {
+  color: var(--portal-gold);
+}
+
 .footerNav {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -430,7 +440,8 @@
   text-transform: uppercase;
 }
 
-.footerNav a {
+.footerNav a,
+.footerNav span {
   color: rgba(255, 255, 255, 0.75);
 }
 
