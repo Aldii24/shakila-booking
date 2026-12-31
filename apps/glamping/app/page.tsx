@@ -16,6 +16,7 @@ import { PremiumFaq } from "@/components/premium-faq";
 import {
   accommodationGroups,
   getAccommodationMedia,
+  glampingTerraceImage,
 } from "@/lib/accommodation-media";
 import { bundleCatalog } from "@/lib/bundle-catalog";
 import { rupiah } from "@/lib/api";
@@ -60,7 +61,7 @@ export default function Home() {
 
         <section id="stay" className="brand-showcase" data-reveal>
           <div className="brand-section-heading">
-            <div><p className="brand-kicker">PILIH CARA ANDA MENGINAP</p><h2>Lima tipe, dua pengalaman.</h2></div>
+            <div><p className="brand-kicker">PILIH CARA ANDA MENGINAP</p><h2>Glamping atau Homestay, sesuai gaya Anda.</h2></div>
             <Link href="/availability">Lihat ketersediaan <ArrowRight /></Link>
           </div>
           <div className="accommodation-groups">
@@ -127,7 +128,7 @@ export default function Home() {
 
         <section id="experience" className="brand-split" data-reveal>
           <div className="brand-split-image accommodation-story">
-            <Image className="brand-cover-image" src={getAccommodationMedia("homestay-twin-bed").hero} alt="Kamar Homestay Twin Bed Shakila" fill quality={90} sizes="(max-width: 1000px) 100vw, 52vw" />
+            <Image className="brand-cover-image" src={glampingTerraceImage} alt="Teras kamar Glamping Shakila saat matahari terbenam" fill quality={90} sizes="(max-width: 1000px) 100vw, 52vw" />
           </div>
           <div className="brand-split-copy">
             <p className="brand-kicker">PENGALAMAN MENGINAP LENGKAP</p><h2>Dari kedatangan hingga pagi berikutnya.</h2>
@@ -148,7 +149,7 @@ export default function Home() {
         <section id="faq" className="brand-faq" data-reveal>
           <div><p className="brand-kicker">SEBELUM MENGINAP</p><h2>Informasi penting.</h2><p className="brand-faq-intro">Detail singkat untuk mempersiapkan masa inap dengan nyaman.</p></div>
           <PremiumFaq items={[
-            { question: "Apa pilihan akomodasi yang tersedia?", answer: "Glamping memiliki tipe Deluxe dan Twin Bed. Homestay memiliki tipe Standard, Superior, dan Twin Bed. Keduanya ditampilkan terpisah di kalender agar mudah dibandingkan." },
+            { question: "Apa pilihan akomodasi yang tersedia?", answer: "Glamping memiliki tipe Standard, Superior, Deluxe, Twin Bed, dan Deluxe Family. Homestay memiliki tipe Standard, Superior, dan Twin Bed. Keduanya ditampilkan terpisah di kalender agar mudah dibandingkan." },
             { question: "Berapa minimum DP?", answer: "DP minimal 50% dari total booking dan harus dibayar maksimal 12 jam setelah booking dibuat." },
             { question: "Bagaimana kebijakan pembatalan?", answer: "DP yang telah dibayarkan tidak dapat dikembalikan apabila booking dibatalkan." },
             { question: "Kapan waktu check-in dan check-out?", answer: "Check-in mulai pukul 13.00 WIB. Check-out maksimal pukul 12.00 WIB." },

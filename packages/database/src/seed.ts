@@ -1,17 +1,36 @@
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import postgres from "postgres";
 import { getDatabaseUrl } from "./client";
 
-if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_RESEED !== "true") {
-  throw new Error("Demo reseed is disabled in production. Set ALLOW_DEMO_RESEED=true only for a controlled reseed.");
+const databaseUrl = getDatabaseUrl();
+if (process.env.ALLOW_DEMO_RESEED !== "true") {
+  const productionEnvFile = new URL("../../../.env.production", import.meta.url);
+  const productionDatabaseUrl = existsSync(productionEnvFile)
+    ? parseEnv(readFileSync(productionEnvFile, "utf8")).DATABASE_URL
+    : undefined;
+  const databaseTarget = (value: string) => {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase().replace(/-pooler(?=\.)/, "");
+    return `${host}:${url.port || "5432"}${decodeURIComponent(url.pathname)}`;
+  };
+  if (
+    process.env.NODE_ENV === "production" ||
+    process.env.APP_MODE === "production" ||
+    (productionDatabaseUrl && databaseTarget(databaseUrl) === databaseTarget(productionDatabaseUrl))
+  ) {
+    throw new Error("Demo reseed is disabled on the production database. Use a separate development DATABASE_URL.");
+  }
 }
 
-const client = postgres(getDatabaseUrl(), { max: 1, prepare: false });
+const client = postgres(databaseUrl, { max: 1, prepare: false });
 const uuid = (key: string) => `(
   substr(md5('${key}'),1,8)||'-'||substr(md5('${key}'),9,4)||'-'||substr(md5('${key}'),13,4)||'-'||substr(md5('${key}'),17,4)||'-'||substr(md5('${key}'),21,12)
 )::uuid`;
 const glampingId=uuid("business-glamping"), jeepId=uuid("business-jeep");
 const deluxeId=uuid("type-deluxe"), familyId=uuid("type-family"), sunriseId=uuid("package-sunrise"), fullId=uuid("package-full");
 const clientDeluxeId=uuid("client-glamping-deluxe"), clientTwinId=uuid("client-glamping-twin-bed");
+const clientStandardId=uuid("client-glamping-standard"), clientSuperiorId=uuid("client-glamping-superior"), clientDeluxeFamilyId=uuid("client-glamping-deluxe-family");
 const homestayStandardId=uuid("client-homestay-standard"), homestaySuperiorId=uuid("client-homestay-superior"), homestayTwinId=uuid("client-homestay-twin-bed");
 
 const names=["Ayu Lestari","Bagas Wicaksono","Dimas Saputra","Farah Putri","Intan Permata","Maya Anggraini","Rizky Pratama","Nadia Kusuma","Fajar Hidayat","Sari Maharani","Arif Nugroho","Citra Dewi","Galih Ramadhan","Hana Safitri","Ilham Maulana","Jihan Azzahra","Kevin Santoso","Laras Wulandari","Mahesa Putra","Nabila Rahma","Oka Wijaya","Puspa Kirana","Raka Aditya","Sekar Melati","Tegar Firmansyah","Vina Oktavia","Wahyu Setiawan","Yasmin Putri","Zaki Akbar","Anisa Permata"];
@@ -20,6 +39,9 @@ const accommodationUnits=[...Array(6)].map((_,i)=>`insert into accommodation_uni
 const clientAccommodationUnits = [
   ...Array.from({ length: 2 }, (_, i) => [clientDeluxeId, `GLAMPING-DELUXE-${i + 1}`, `Glamping Deluxe ${i + 1}`]),
   ...Array.from({ length: 4 }, (_, i) => [clientTwinId, `GLAMPING-TWIN-${i + 1}`, `Glamping Twin Bed ${i + 1}`]),
+  ...Array.from({ length: 2 }, (_, i) => [clientStandardId, `GLAMPING-STANDARD-${i + 1}`, `Glamping Standard ${i + 1}`]),
+  [clientSuperiorId, "GLAMPING-SUPERIOR-1", "Glamping Superior 1"],
+  [clientDeluxeFamilyId, "GLAMPING-DELUXE-FAMILY-1", "Glamping Deluxe Family 1"],
   [homestayStandardId, "HOMESTAY-STANDARD-1", "Homestay Standard 1"],
   ...Array.from({ length: 3 }, (_, i) => [homestaySuperiorId, `HOMESTAY-SUPERIOR-${i + 1}`, `Homestay Superior ${i + 1}`]),
   [homestayTwinId, "HOMESTAY-TWIN-1", "Homestay Twin Bed 1"],
@@ -90,23 +112,26 @@ on conflict(id) do update set name=excluded.name,address=excluded.address,is_act
 insert into business_settings (business_id,dp_percentage,booking_hold_minutes,default_check_in_time,default_check_out_time,contact_email,contact_phone) values
 (${glampingId},50,720,'13:00','12:00','reservasi@shakilagroup.com','+6281230001000'),(${jeepId},50,720,null,null,'tour@shakilagroup.com','+6281230002000')
 on conflict(business_id) do update set dp_percentage=50,booking_hold_minutes=720,default_check_in_time=excluded.default_check_in_time,default_check_out_time=excluded.default_check_out_time,updated_at=now();
-insert into accommodation_types (id,business_id,slug,name,description,base_price,capacity_per_unit,sort_order) values
-(${deluxeId},${glampingId},'deluxe-dome','Deluxe Dome','Dome hangat untuk dua tamu dengan pemandangan pegunungan.',850000,2,1),
-(${familyId},${glampingId},'family-dome','Family Dome','Dome lapang untuk keluarga hingga empat tamu.',1250000,4,2)
-on conflict(id) do update set base_price=excluded.base_price,is_active=false,updated_at=now();
+insert into accommodation_types (id,business_id,slug,name,description,base_price,capacity_per_unit,sort_order,is_active) values
+(${deluxeId},${glampingId},'deluxe-dome','Deluxe Dome','Dome hangat untuk dua tamu dengan pemandangan pegunungan.',850000,2,1,false),
+(${familyId},${glampingId},'family-dome','Family Dome','Dome lapang untuk keluarga hingga empat tamu.',1250000,4,2,false)
+on conflict(id) do update set base_price=excluded.base_price,is_active=excluded.is_active,updated_at=now();
 ${accommodationUnits}
 insert into accommodation_types (id,business_id,slug,name,kind,description,base_price,capacity_per_unit,breakfast_included_pax,facilities,media_key,is_demo_data,sort_order) values
 (${clientDeluxeId},${glampingId},'glamping-deluxe','Deluxe','GLAMPING','Kamar Glamping dengan tempat tidur Queen Size, kamar mandi dalam, air panas, Smart TV, Wi-Fi, perlengkapan mandi, kopi dan teh, serta teras pribadi.',550000,2,2,'["Tempat tidur Queen Size","Kamar mandi dalam","Air panas","Smart TV","Wi-Fi gratis","Perlengkapan mandi","Kopi dan teh","Teras pribadi"]'::jsonb,'akomodasi/glamping-deluxe.jpg',false,10),
 (${clientTwinId},${glampingId},'glamping-twin-bed','Twin Bed','GLAMPING','Kamar Glamping dengan tempat tidur Double, kamar mandi dalam, air panas, Smart TV, Wi-Fi, perlengkapan mandi, kopi dan teh, serta teras pribadi.',600000,4,2,'["Tempat tidur Double","Kamar mandi dalam","Air panas","Smart TV","Wi-Fi gratis","Perlengkapan mandi","Kopi dan teh","Teras pribadi"]'::jsonb,'akomodasi/glamping-twin-bed.jpg',false,20),
+(${clientStandardId},${glampingId},'glamping-standard','Standard','GLAMPING','Kamar Glamping bernuansa kayu dengan satu tempat tidur besar, kamar mandi dalam, air panas, Smart TV, Wi-Fi, perlengkapan mandi, kopi dan teh, serta teras pribadi.',450000,2,null,'["1 tempat tidur besar","Kamar mandi dalam","Air panas","Smart TV","Wi-Fi gratis","Perlengkapan mandi","Kopi dan teh","Teras pribadi"]'::jsonb,'akomodasi/glamping-standard.webp',false,22),
+(${clientSuperiorId},${glampingId},'glamping-superior','Superior','GLAMPING','Kamar Glamping bernuansa kayu dengan satu tempat tidur besar dan pencahayaan hangat, kamar mandi dalam, air panas, Smart TV, Wi-Fi, perlengkapan mandi, kopi dan teh, serta teras pribadi.',500000,2,null,'["1 tempat tidur besar","Kamar mandi dalam","Air panas","Smart TV","Wi-Fi gratis","Perlengkapan mandi","Kopi dan teh","Teras pribadi"]'::jsonb,'akomodasi/glamping-superior.webp',false,24),
+(${clientDeluxeFamilyId},${glampingId},'glamping-deluxe-family','Deluxe Family','GLAMPING','Kamar Glamping untuk keluarga dengan dua tempat tidur dan jendela menghadap perbukitan, kamar mandi dalam, air panas, Smart TV, Wi-Fi, perlengkapan mandi, kopi dan teh, serta teras pribadi.',650000,4,null,'["2 tempat tidur","Kamar mandi dalam","Air panas","Smart TV","Wi-Fi gratis","Perlengkapan mandi","Kopi dan teh","Teras pribadi"]'::jsonb,'akomodasi/glamping-deluxe-family.webp',false,26),
 (${homestayStandardId},${glampingId},'homestay-standard','Standard','HOMESTAY','Kamar Homestay Standard di kawasan Nepal van Java.',250000,2,null,'["Kamar mandi dalam","Air hangat","TV","Wi-Fi gratis","Minuman selamat datang","Peralatan mandi","Menu makan","Teras atap"]'::jsonb,'akomodasi/homestay-standard.jpg',false,30),
 (${homestaySuperiorId},${glampingId},'homestay-superior','Superior','HOMESTAY','Kamar Homestay Superior di kawasan Nepal van Java.',300000,2,null,'["Kamar mandi dalam","Air hangat","TV","Wi-Fi gratis","Minuman selamat datang","Peralatan mandi","Menu makan","Teras atap"]'::jsonb,'akomodasi/homestay-superior.jpg',false,40),
 (${homestayTwinId},${glampingId},'homestay-twin-bed','Twin Bed','HOMESTAY','Kamar Homestay Twin Bed di kawasan Nepal van Java.',400000,1,null,'["Kamar mandi dalam","Air hangat","TV","Wi-Fi gratis","Minuman selamat datang","Peralatan mandi","Menu makan","Teras atap"]'::jsonb,'akomodasi/homestay-twin-bed.jpg',false,50)
 on conflict(id) do update set slug=excluded.slug,name=excluded.name,kind=excluded.kind,description=excluded.description,base_price=excluded.base_price,capacity_per_unit=excluded.capacity_per_unit,breakfast_included_pax=excluded.breakfast_included_pax,facilities=excluded.facilities,media_key=excluded.media_key,is_demo_data=excluded.is_demo_data,is_active=true,sort_order=excluded.sort_order,updated_at=now();
 ${clientAccommodationUnits}
-insert into jeep_packages (id,business_id,slug,name,description,price_per_unit,capacity_per_unit,sort_order) values
-(${sunriseId},${jeepId},'sunrise-adventure','Sunrise Adventure','Perjalanan Jeep privat untuk menikmati suasana fajar.',750000,6,1),
-(${fullId},${jeepId},'full-adventure-experience','Full Adventure Experience','Perjalanan Jeep yang lebih lengkap dengan waktu dan lintasan lebih panjang.',950000,6,2)
-on conflict(id) do update set slug=excluded.slug,name=excluded.name,description=excluded.description,price_per_unit=excluded.price_per_unit,is_active=false,updated_at=now();
+insert into jeep_packages (id,business_id,slug,name,description,price_per_unit,capacity_per_unit,sort_order,is_active) values
+(${sunriseId},${jeepId},'sunrise-adventure','Sunrise Adventure','Perjalanan Jeep privat untuk menikmati suasana fajar.',750000,6,1,false),
+(${fullId},${jeepId},'full-adventure-experience','Full Adventure Experience','Perjalanan Jeep yang lebih lengkap dengan waktu dan lintasan lebih panjang.',950000,6,2,false)
+on conflict(id) do update set slug=excluded.slug,name=excluded.name,description=excluded.description,price_per_unit=excluded.price_per_unit,is_active=excluded.is_active,updated_at=now();
 insert into jeep_departure_slots (id,business_id,jeep_package_id,name,departure_time) values
 (${uuid("slot-sunrise")},${jeepId},${sunriseId},'Sunrise','03:00'),
 (${uuid("slot-midday")},${jeepId},${fullId},'Sunrise','03:00'),
@@ -121,14 +146,14 @@ insert into bookings (id,booking_code,business_id,customer_id,booking_type,statu
 select md5('glamp-booking-'||i)::uuid,
  'GLP-'||to_char(current_date,'YYMMDD')||'-9'||lpad(i::text,5,'0'),${glampingId},md5('customer-'||(1+(i-1)%30))::uuid,'ACCOMMODATION',
  case when i<=9 then 'COMPLETED'::booking_status when i<=12 then 'CHECKED_OUT' when i=13 then 'CHECKED_IN' when i<=21 then 'CONFIRMED' when i<=24 then 'WAITING_PAYMENT' when i<=27 then 'EXPIRED' else 'CANCELLED' end,
- case when i<=21 then case when i%3=0 then 'PAID'::payment_status else 'PARTIALLY_PAID' end when i=29 then 'PARTIALLY_PAID' else 'UNPAID' end,
+ case when i<=21 then case when i=13 or i%3=0 then 'PAID'::payment_status else 'PARTIALLY_PAID' end when i=29 then 'PARTIALLY_PAID' else 'UNPAID' end,
  c.full_name,c.email,c.whatsapp,c.email_normalized,c.whatsapp_normalized,case when i%2=0 then 2 else 1 end,1,
  case when i=6 then 800000 else 850000 end,case when i=6 then 800000 else 850000 end,50,case when i=6 then 400000 else 425000 end,
- case when i<=21 then case when i%3=0 then case when i=6 then 800000 else 850000 end else case when i=6 then 400000 else 425000 end end when i=29 then 425000 else 0 end,
- case when i<=21 and i%3=0 then 0 when i<=21 then case when i=6 then 400000 else 425000 end when i=29 then 425000 else case when i=6 then 800000 else 850000 end end,
+ case when i<=21 then case when i=13 or i%3=0 then case when i=6 then 800000 else 850000 end else case when i=6 then 400000 else 425000 end end when i=29 then 425000 else 0 end,
+ case when i<=21 and (i=13 or i%3=0) then 0 when i<=21 then case when i=6 then 400000 else 425000 end when i=29 then 425000 else case when i=6 then 800000 else 850000 end end,
  case when i between 22 and 24 then now()+interval '12 hours' else null end,
  case when i<=21 or i=29 then now()-interval '3 days' else null end,case when i>=28 then now()-interval '1 day' else null end,
- case when i between 1 and 13 then now()-interval '4 hours' else null end,case when i<=12 then now()-interval '1 hour' else null end,case when i<=9 then now() else null end,
+ case when i=13 then ((current_date-1)+time '13:00') at time zone 'Asia/Jakarta' when i<=12 then now()-interval '4 hours' else null end,case when i<=12 then now()-interval '1 hour' else null end,case when i<=9 then now() else null end,
  now()-interval '10 days',now()
 from generate_series(1,29) i join customers c on c.id=md5('customer-'||(1+(i-1)%30))::uuid;
 `;
@@ -138,7 +163,11 @@ await client.begin(async transaction => {
   await transaction.unsafe(`
     update bookings set subtotal_amount=1250000,total_amount=1250000,dp_percentage=50,required_dp_amount=625000,verified_paid_amount=case when payment_status='PAID' then 1250000 when payment_status='PARTIALLY_PAID' then 625000 else 0 end,remaining_amount=case when payment_status='PAID' then 0 when payment_status='PARTIALLY_PAID' then 625000 else 1250000 end where booking_code like 'GLP-%-9%' and right(booking_code,5)::int%4=0;
     insert into glamping_booking_details (booking_id,accommodation_type_id,check_in_date,check_out_date,night_count,product_name_snapshot,unit_price_snapshot,capacity_snapshot)
-    select b.id,case when n%4=0 then ${familyId} else ${deluxeId} end,case when n<=9 then current_date-n when n<=12 then current_date-1 when n=13 then current_date else current_date+n-10 end,case when n<=9 then current_date-n+1 when n<=12 then current_date when n=13 then current_date+1 else current_date+n-9 end,1,case when n%4=0 then 'Family Dome' else 'Deluxe Dome' end,case when n%4=0 then 1250000 when n=6 then 800000 else 850000 end,case when n%4=0 then 4 else 2 end from bookings b cross join lateral (select right(b.booking_code,5)::int n) x where b.booking_code like 'GLP-%-9%';
+    select b.id,case when n%4=0 then ${familyId} else ${deluxeId} end,dates.check_in_date,dates.check_in_date+1,1,case when n%4=0 then 'Family Dome' else 'Deluxe Dome' end,case when n%4=0 then 1250000 when n=6 then 800000 else 850000 end,case when n%4=0 then 4 else 2 end
+    from bookings b
+    cross join lateral (select right(b.booking_code,5)::int n) x
+    cross join lateral (select case when n<=9 then current_date-n when n<=13 then current_date-1 when n=14 then current_date else current_date+n-10 end as check_in_date) dates
+    where b.booking_code like 'GLP-%-9%';
     insert into accommodation_unit_reservations (booking_id,accommodation_unit_id,check_in_date,check_out_date,state,released_at)
     select b.id,md5('accommodation-unit-'||(case when n%4=0 then 5+(n%2) else 1+(n-1)%4 end))::uuid,g.check_in_date,g.check_out_date,case when b.status='CHECKED_IN' then 'IN_USE'::reservation_state when b.status in('CONFIRMED','WAITING_PAYMENT') then case when b.status='CONFIRMED' then 'CONFIRMED'::reservation_state else 'HELD' end else 'RELEASED' end,case when b.status in('COMPLETED','CHECKED_OUT','EXPIRED','CANCELLED') then now() else null end from bookings b join glamping_booking_details g on g.booking_id=b.id cross join lateral (select right(b.booking_code,5)::int n) x where b.booking_code like 'GLP-%-9%';
 

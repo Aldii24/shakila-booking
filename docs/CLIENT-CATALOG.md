@@ -38,12 +38,15 @@ Scope: client-data ingestion only. This document does not change the application
 
 Primary catalog source: `C:\Downloads\SHAKILAGRUP\GLAMPING\glamping.png`.
 
-The supplied confirmation establishes Deluxe and Twin Bed as the Glamping room types and provides their nightly prices.
+The supplied confirmation establishes Deluxe and Twin Bed as the Glamping room types and provides their nightly prices. Standard, Superior, and Deluxe Family were added on 31 December 2026.
 
 | Type | Physical rooms | Breakfast | Price | Guest capacity |
 | --- | ---: | --- | --- | --- |
 | Deluxe | 2 — `CONFIRMED_CLIENT_DATA` | Included for 2 pax — `CONFIRMED_CLIENT_DATA` | Rp550.000/malam — `CONFIRMED_CLIENT_DATA` | Not supplied; bed type and breakfast count are not treated as capacity — `MISSING_OR_UNCERTAIN_DATA` |
 | Twin Bed | 4 — `CONFIRMED_CLIENT_DATA` | Included for 2 pax — `CONFIRMED_CLIENT_DATA` | Rp600.000/malam — `CONFIRMED_CLIENT_DATA` | Not supplied; bed type and breakfast count are not treated as capacity — `MISSING_OR_UNCERTAIN_DATA` |
+| Standard | 2 — `CONFIRMED_CLIENT_DATA` | Not supplied — `MISSING_OR_UNCERTAIN_DATA` | Rp450.000/malam — `SOURCE_DERIVED_DATA` (December 2026 price poster) | 2 — `CONFIRMED_CLIENT_DATA` |
+| Superior | 1 — `CONFIRMED_CLIENT_DATA` | Not supplied — `MISSING_OR_UNCERTAIN_DATA` | Rp500.000/malam — `SOURCE_DERIVED_DATA` (December 2026 price poster) | 2 — `CONFIRMED_CLIENT_DATA` |
+| Deluxe Family | 1 — `CONFIRMED_CLIENT_DATA` | Not supplied — `MISSING_OR_UNCERTAIN_DATA` | Rp650.000/malam — `SOURCE_DERIVED_DATA` (December 2026 price poster) | 4 — `CONFIRMED_CLIENT_DATA` |
 
 ### Deluxe
 
