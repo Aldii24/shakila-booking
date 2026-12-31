@@ -7,8 +7,10 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_APP_MODE: process.env.APP_MODE,
     NEXT_PUBLIC_TURNSTILE_MODE: process.env.TURNSTILE_MODE,
+    NEXT_PUBLIC_VERCEL: process.env.VERCEL ?? "0",
   },
-  output: "standalone",
+  images: { qualities: [75, 90, 92] },
+  output: process.env.VERCEL === "1" ? undefined : "standalone",
   experimental: { cpus: 1, memoryBasedWorkersCount: false },
   outputFileTracingRoot: path.join(
     path.dirname(fileURLToPath(import.meta.url)),

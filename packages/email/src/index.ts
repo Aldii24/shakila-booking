@@ -75,6 +75,11 @@ export async function sendBookingConfirmation(bookingId: string, database: Booki
   return {duplicate:false,messageId:data?.id};
 }
 
-export function prepareConfirmationEmail(bookingId: string, database: BookingDatabase = getDb()) {
-  return getIntegrationMode().emailProvider === "preview" ? prepareDemoEmailPreview(bookingId,database) : sendBookingConfirmation(bookingId,database);
+export function prepareConfirmationEmail(bookingId: string, database?: BookingDatabase) {
+  const { emailProvider } = getIntegrationMode();
+  if (emailProvider === "disabled") {
+    return Promise.resolve({ delivered: false, provider: "DISABLED" as const, skipped: true });
+  }
+  const db = database ?? getDb();
+  return emailProvider === "preview" ? prepareDemoEmailPreview(bookingId,db) : sendBookingConfirmation(bookingId,db);
 }

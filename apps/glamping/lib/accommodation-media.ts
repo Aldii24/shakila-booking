@@ -5,7 +5,8 @@ export type AccommodationMedia = {
   label: string;
   hero: string;
   photos: string[];
-  video: string;
+  /** Absent when the client has not supplied footage of this room type. */
+  video?: string;
   poster: string;
 };
 
@@ -42,6 +43,27 @@ export const accommodationMedia: Record<string, AccommodationMedia> = {
     ],
     video: `${mediaRoot}/video/glamping-twin-bed.mp4`,
     poster: `${mediaRoot}/video/glamping-twin-bed-poster.webp`,
+  },
+  "glamping-standard": {
+    kind: "GLAMPING",
+    label: "Standard",
+    hero: `${mediaRoot}/glamping/standard/room.webp`,
+    photos: [`${mediaRoot}/glamping/standard/room.webp`],
+    poster: `${mediaRoot}/glamping/standard/room.webp`,
+  },
+  "glamping-superior": {
+    kind: "GLAMPING",
+    label: "Superior",
+    hero: `${mediaRoot}/glamping/superior/room.webp`,
+    photos: [`${mediaRoot}/glamping/superior/room.webp`],
+    poster: `${mediaRoot}/glamping/superior/room.webp`,
+  },
+  "glamping-deluxe-family": {
+    kind: "GLAMPING",
+    label: "Deluxe Family",
+    hero: `${mediaRoot}/glamping/deluxe-family/room.webp`,
+    photos: [`${mediaRoot}/glamping/deluxe-family/room.webp`],
+    poster: `${mediaRoot}/glamping/deluxe-family/room.webp`,
   },
   "homestay-standard": {
     kind: "HOMESTAY",
@@ -89,12 +111,14 @@ export const accommodationMedia: Record<string, AccommodationMedia> = {
   },
 };
 
+export const glampingTerraceImage = `${mediaRoot}/glamping/exterior/terrace.webp`;
+
 export const accommodationGroups = [
   {
     kind: "GLAMPING" as const,
     title: "Glamping",
-    description: "Dome privat dengan panorama pegunungan dan sarapan untuk dua tamu.",
-    slugs: ["glamping-deluxe", "glamping-twin-bed"],
+    description: "Kamar privat bernuansa hangat dengan panorama pegunungan, untuk berdua maupun sekeluarga.",
+    slugs: ["glamping-deluxe", "glamping-twin-bed", "glamping-standard", "glamping-superior", "glamping-deluxe-family"],
   },
   {
     kind: "HOMESTAY" as const,

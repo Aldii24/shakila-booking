@@ -322,6 +322,210 @@
           ],
           "brandLogoSourcePath": "C:\\PROJECTS\\booking-demo\\assets\\shakila-logo.jpeg"
         }
+      },
+      {
+        "id": "glamping-standard",
+        "name": "Standard",
+        "nameStatus": "CONFIRMED_CLIENT_DATA",
+        "sourceDisplayName": "STANDART",
+        "sourceDisplayNameStatus": "SOURCE_DERIVED_DATA",
+        "physicalRoomCount": {
+          "value": 2,
+          "status": "CONFIRMED_CLIENT_DATA"
+        },
+        "price": {
+          "amountIdr": 450000,
+          "basis": "per-night",
+          "status": "SOURCE_DERIVED_DATA",
+          "note": "From the client's December 2026 price poster."
+        },
+        "guestCapacity": {
+          "value": 2,
+          "status": "CONFIRMED_CLIENT_DATA",
+          "note": "Confirmed by the project owner on 31 December 2026."
+        },
+        "breakfast": {
+          "included": null,
+          "includedPax": null,
+          "status": "MISSING_OR_UNCERTAIN_DATA"
+        },
+        "facilities": [
+          {
+            "name": "1 tempat tidur besar",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Kamar mandi dalam",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Air panas",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Smart TV",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Wi-Fi gratis",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Perlengkapan mandi",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Kopi dan teh",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Teras pribadi",
+            "status": "SOURCE_DERIVED_DATA"
+          }
+        ],
+        "media": {
+          "photos": [
+            "apps/glamping/public/media/client/glamping/standard/room.webp"
+          ],
+          "photoStatus": "SOURCE_DERIVED_DATA",
+          "videos": []
+        }
+      },
+      {
+        "id": "glamping-superior",
+        "name": "Superior",
+        "nameStatus": "CONFIRMED_CLIENT_DATA",
+        "sourceDisplayName": "SUPERIOR",
+        "sourceDisplayNameStatus": "SOURCE_DERIVED_DATA",
+        "physicalRoomCount": {
+          "value": 1,
+          "status": "CONFIRMED_CLIENT_DATA"
+        },
+        "price": {
+          "amountIdr": 500000,
+          "basis": "per-night",
+          "status": "SOURCE_DERIVED_DATA",
+          "note": "From the client's December 2026 price poster."
+        },
+        "guestCapacity": {
+          "value": 2,
+          "status": "CONFIRMED_CLIENT_DATA",
+          "note": "Confirmed by the project owner on 31 December 2026."
+        },
+        "breakfast": {
+          "included": null,
+          "includedPax": null,
+          "status": "MISSING_OR_UNCERTAIN_DATA"
+        },
+        "facilities": [
+          {
+            "name": "1 tempat tidur besar",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Kamar mandi dalam",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Air panas",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Smart TV",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Wi-Fi gratis",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Perlengkapan mandi",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Kopi dan teh",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Teras pribadi",
+            "status": "SOURCE_DERIVED_DATA"
+          }
+        ],
+        "media": {
+          "photos": [
+            "apps/glamping/public/media/client/glamping/superior/room.webp"
+          ],
+          "photoStatus": "SOURCE_DERIVED_DATA",
+          "videos": []
+        }
+      },
+      {
+        "id": "glamping-deluxe-family",
+        "name": "Deluxe Family",
+        "nameStatus": "CONFIRMED_CLIENT_DATA",
+        "sourceDisplayName": "DELUXE FAMILY",
+        "sourceDisplayNameStatus": "SOURCE_DERIVED_DATA",
+        "physicalRoomCount": {
+          "value": 1,
+          "status": "CONFIRMED_CLIENT_DATA"
+        },
+        "price": {
+          "amountIdr": 650000,
+          "basis": "per-night",
+          "status": "SOURCE_DERIVED_DATA",
+          "note": "From the client's December 2026 price poster."
+        },
+        "guestCapacity": {
+          "value": 4,
+          "status": "CONFIRMED_CLIENT_DATA",
+          "note": "Confirmed by the project owner on 31 December 2026."
+        },
+        "breakfast": {
+          "included": null,
+          "includedPax": null,
+          "status": "MISSING_OR_UNCERTAIN_DATA"
+        },
+        "facilities": [
+          {
+            "name": "2 tempat tidur",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Kamar mandi dalam",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Air panas",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Smart TV",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Wi-Fi gratis",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Perlengkapan mandi",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Kopi dan teh",
+            "status": "SOURCE_DERIVED_DATA"
+          },
+          {
+            "name": "Teras pribadi",
+            "status": "SOURCE_DERIVED_DATA"
+          }
+        ],
+        "media": {
+          "photos": [
+            "apps/glamping/public/media/client/glamping/deluxe-family/room.webp"
+          ],
+          "photoStatus": "SOURCE_DERIVED_DATA",
+          "videos": []
+        }
       }
     ],
     "marketingClaim": {
@@ -647,13 +851,19 @@
         "detailPagesEnabled": true,
         "bookingMode": "DIRECT_ATOMIC_BOOKING",
         "inventoryRule": "MIN_AVAILABLE_ACCOMMODATION_AND_JEEP",
-        "bookingResources": ["ACCOMMODATION_UNIT", "JEEP_UNIT"],
+        "bookingResources": [
+          "ACCOMMODATION_UNIT",
+          "JEEP_UNIT"
+        ],
         "accommodationQuantityPerPackage": 1,
         "jeepQuantityPerPackage": 1,
         "includedNightCount": 1,
         "additionalNightRule": "Jeep is included once. Additional nights use the mapped room's confirmed nightly price: Deluxe Rp550.000 and Twin Bed Rp600.000 per room per night.",
         "jeepFleetSize": 12,
-        "customerWebsiteLocations": ["glamping", "jeep-cross-sell"],
+        "customerWebsiteLocations": [
+          "glamping",
+          "jeep-cross-sell"
+        ],
         "brochureRole": "SUPPLEMENTARY_REFERENCE",
         "status": "SOURCE_DERIVED_DATA"
       },

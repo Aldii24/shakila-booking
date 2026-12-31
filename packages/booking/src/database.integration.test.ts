@@ -102,10 +102,10 @@ integration("transactional booking allocation (requires migrated and seeded TEST
   }, 120_000);
   it("menghitung inventori fisik Glamping dan Homestay sesuai katalog client",async()=>{
     const {calculateAccommodationAvailability}=await import("./availability.js");const {getDb}=await import("@booking/database");const db=getDb();
-    const products=await db.execute(sql`select id,slug from accommodation_types where slug in ('glamping-deluxe','glamping-twin-bed','homestay-standard','homestay-superior','homestay-twin-bed')`) as unknown as {id:string;slug:string}[];
-    const expected:Record<string,number>={"glamping-deluxe":2,"glamping-twin-bed":4,"homestay-standard":1,"homestay-superior":3,"homestay-twin-bed":1};
+    const products=await db.execute(sql`select id,slug from accommodation_types where slug in ('glamping-deluxe','glamping-twin-bed','glamping-standard','glamping-superior','glamping-deluxe-family','homestay-standard','homestay-superior','homestay-twin-bed')`) as unknown as {id:string;slug:string}[];
+    const expected:Record<string,number>={"glamping-deluxe":2,"glamping-twin-bed":4,"glamping-standard":2,"glamping-superior":1,"glamping-deluxe-family":1,"homestay-standard":1,"homestay-superior":3,"homestay-twin-bed":1};
     for(const product of products) expect(await calculateAccommodationAvailability({accommodationTypeId:product.id,checkInDate:"2099-06-02",checkOutDate:"2099-06-03"})).toBe(expected[product.slug]);
-    expect(products).toHaveLength(5);
+    expect(products).toHaveLength(8);
   });
   it("bundle mengurangi stok kamar dan Jeep dalam satu booking",async()=>{
     const {calculateBundleAvailability}=await import("./availability.js");const {createBundleBooking}=await import("./creation.js");const {getDb}=await import("@booking/database");const db=getDb();

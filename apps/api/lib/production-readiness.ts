@@ -21,5 +21,6 @@ export function productionReadiness() {
   if ((process.env.ADMIN_SESSION_SECRET?.length ?? 0) < 32) missing.push("ADMIN_SESSION_SECRET>=32");
   if ((process.env.ADMIN_PASSWORD?.length ?? 0) < 12) missing.push("ADMIN_PASSWORD>=12");
   if (mode.turnstileMode !== "cloudflare") missing.push("TURNSTILE_MODE=cloudflare");
+  if (mode.backgroundJobMode === "request" && (process.env.CRON_SECRET?.length ?? 0) < 32) missing.push("CRON_SECRET>=32");
   return { ready: missing.length === 0, mode: "production" as const, missing: [...missing] };
 }

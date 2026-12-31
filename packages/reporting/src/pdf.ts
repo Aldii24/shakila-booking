@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { AdminReport } from "@booking/contracts";
 import { formatDateOnly, formatDisplayDate } from "./period";
@@ -62,9 +61,10 @@ async function logoBytes(): Promise<Uint8Array | null> {
   const candidates = [
     process.env.SHAKILA_REPORT_LOGO_PATH,
     path.resolve(process.cwd(), "packages/reporting/assets/shakila-logo-transparent.png"),
+    path.resolve(process.cwd(), "../../packages/reporting/assets/shakila-logo-transparent.png"),
+    path.resolve(process.cwd(), "assets/shakila-logo-transparent.png"),
     path.resolve(process.cwd(), "apps/api/public/shakila-logo-transparent.png"),
     path.resolve(process.cwd(), "apps/admin/public/shakila-logo-transparent.png"),
-    fileURLToPath(new URL("../assets/shakila-logo-transparent.png", import.meta.url)),
   ].filter((value): value is string => Boolean(value));
   for (const candidate of candidates) {
     try {

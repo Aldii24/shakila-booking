@@ -1,5 +1,16 @@
 # Technical Architecture
 
+## Temporary Vercel job execution
+
+The client uses `BACKGROUND_JOB_MODE=request` and `EMAIL_PROVIDER=disabled`.
+After payment verification commits, the API attempts invoice generation and R2
+storage in the request. Failures preserve the verified booking; the existing
+secure invoice download path retries generation. A Cloudflare Workers Free cron
+calls `POST /api/v1/internal/maintenance` each minute using a dedicated
+`CRON_SECRET`. The route delegates expiration to `@booking/booking`; the Worker
+never accesses the database. Inngest remains available for deployments that
+explicitly select its mode, but is not required by this temporary deployment.
+
 ## Admin Web Push Notifications
 
 The Admin PWA uses the browser Web Push API and a production service worker at
@@ -2931,16 +2942,17 @@ For local client presentation the modular monolith supports an explicit, fail-cl
 
 ```text
 APP_MODE=demo
-PAYMENT_PROVIDER=demo
 EMAIL_PROVIDER=preview
 INVOICE_STORAGE=direct
 BACKGROUND_JOB_MODE=inline
 TURNSTILE_MODE=disabled
 ```
 
-This profile keeps PostgreSQL, booking allocation, lifecycle rules, payment records, invoice PDF generation, and Admin operations real. Only external network boundaries are substituted: the payment gateway is an explicitly labelled simulator, email renders a branded preview without claiming delivery, invoice bytes are served through authenticated API streaming, post-payment work runs inline, and bot verification reports an explicit demo bypass.
-
-Every adapter selection remains a named environment choice. Demo payment and disabled Turnstile operations reject use outside `APP_MODE=demo`; production adapters for Pakasir, Resend, private R2, Inngest, and Cloudflare Turnstile remain present and are not silently replaced.
+The demo runs against a dedicated PostgreSQL database with the same booking,
+allocation, manual payment review, and lifecycle rules. Demo proof images are
+stored in PostgreSQL. Invoice bytes are served through authenticated API
+streaming, email renders an HTML preview, post-payment work runs inline, and
+Turnstile is explicitly disabled for the demo.
 
 Admin authentication uses an expiring signed HttpOnly session. Demo credentials
 must be supplied explicitly through `DEMO_ADMIN_EMAIL` and

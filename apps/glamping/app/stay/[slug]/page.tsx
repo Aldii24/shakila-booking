@@ -59,7 +59,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <div><p className="eyebrow">Media client</p><h2>{category} {item.name}</h2></div>
             <p>Seluruh sudut kamar dan fasilitas dari materi asli Shakila.</p>
           </div>
-          <div className="client-gallery">
+          <div className={`client-gallery${media.photos.length === 1 ? " single" : ""}`}>
             {media.photos.map((photo, index) => (
               <figure key={photo} className={index === 0 ? "featured" : ""}>
                 <Image src={photo} alt={`${category} ${item.name}, foto ${index + 1}`} fill quality={90} sizes={index === 0 ? "(max-width: 760px) 100vw, 66vw" : "(max-width: 760px) 100vw, 33vw"} />
@@ -68,13 +68,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </div>
         </section>
 
-        <section className="detail-video-section">
+        {media.video ? <section className="detail-video-section">
           <div><p className="eyebrow">Lihat lebih dekat</p><h2>Tur singkat {category}.</h2><p>Video asli dari Shakila, dipersiapkan dalam format yang lebih ringan untuk web.</p></div>
           <video controls playsInline preload="metadata" poster={media.poster} aria-label={`Video tur ${category} ${item.name}`}>
             <source src={media.video} type="video/mp4" />
             Browser Anda tidak mendukung pemutaran video.
           </video>
-        </section>
+        </section> : null}
       </main>
       <Footer />
     </>
