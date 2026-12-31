@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm install --global npm@11.12.1 && cd ../.. && npm ci",
+  "buildCommand": "cd ../.. && npm run build -- --filter=@booking/glamping",
+  "fluid": true,
+  "regions": [
+    "sin1"
+  ]
+}

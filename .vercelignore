@@ -1,0 +1,12 @@
+.git
+.vercel
+**/.vercel
+node_modules
+**/node_modules
+**/.next
+**/.turbo
+.env*
+**/.env*
+secrets
+coverage
+**/coverage

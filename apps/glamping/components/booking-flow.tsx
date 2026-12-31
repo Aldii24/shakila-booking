@@ -14,7 +14,7 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
-import { API_URL, api, message, rupiah } from "@/lib/api";
+import { API_URL, PAYMENT_PROOF_UPLOAD_LIMIT, api, message, rupiah } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -540,7 +540,7 @@ export function PaymentPage({ bookingCode }: { bookingCode: string }) {
   async function submitProof() {
     const token = getBookingAccess(bookingCode);
     if (!token || !file) return;
-    if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 5 * 1024 * 1024) { setError("INVALID_PAYMENT_PROOF"); return; }
+    if (!["image/jpeg", "image/png"].includes(file.type) || file.size > PAYMENT_PROOF_UPLOAD_LIMIT.maxBytes) { setError("INVALID_PAYMENT_PROOF"); return; }
     setBusy(true); setError("");
     try {
       await api(`/public/bookings/${bookingCode}/payments`, { method: "POST", headers: { Authorization: `Booking ${token}` }, body: JSON.stringify({ claimedAmount: claimedAmount || status?.requiredDpAmount, fileName: file.name, mimeType: file.type, fileSize: file.size, fileDataBase64: await proofToBase64(file), turnstileToken: proofHuman || undefined }) });
@@ -595,6 +595,7 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
   const canAccessConfirmedDocuments = Boolean(
     status && ["CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "COMPLETED"].includes(status.status),
   );
+  const [invoiceState, setInvoiceState] = useState<"idle" | "busy" | "failed">("idle");
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -609,13 +610,15 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
   }, [canAccessConfirmedDocuments, bookingCode]);
   const securedFile = async (kind: "invoice" | "email-preview") => {
     const token = getBookingAccess(bookingCode);
-    if (!token) return;
+    if (!token) return false;
     const suffix = kind === "invoice" ? "invoice?download=1" : "email-preview";
     const response = await fetch(
       `${API_URL}/public/bookings/${bookingCode}/${suffix}`,
       { headers: { Authorization: `Booking ${token}` }, cache: "no-store" },
     );
-    if (!response.ok) return;
+    if (!response.ok) return false;
+    // A pending invoice is generated on request; anything but a PDF means it is not ready.
+    if (kind === "invoice" && !response.headers.get("content-type")?.includes("application/pdf")) return false;
     const blob = await response.blob(),
       url = URL.createObjectURL(blob);
     if (kind === "invoice") {
@@ -625,6 +628,12 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
       a.click();
     } else window.open(url, "_blank", "noopener,noreferrer");
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    return true;
+  };
+  const downloadInvoice = async () => {
+    setInvoiceState("busy");
+    const downloaded = await securedFile("invoice").catch(() => false);
+    setInvoiceState(downloaded ? "idle" : "failed");
   };
   if (!status)
     return (
@@ -685,17 +694,21 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
           {status.verifiedPaidAmount > 0 ? (
             <p className="status-note">DP yang telah dibayarkan tidak dapat dikembalikan apabila booking dibatalkan.</p>
           ) : null}
-          {invoice?.status === "GENERATED" ? (
+          {invoice ? (
             <Button
               className="button"
-              onClick={() => void securedFile("invoice")}
+              disabled={invoiceState === "busy"}
+              onClick={() => void downloadInvoice()}
             >
-              <Download size={17} /> Unduh invois
+              <Download size={17} /> {invoiceState === "busy" ? "Menyiapkan invois..." : "Unduh invois"}
             </Button>
           ) : status.verifiedPaidAmount > 0 ? (
             <p className="status-note">
               Invois sedang disiapkan dan akan tersedia di halaman ini.
             </p>
+          ) : null}
+          {invoiceState === "failed" ? (
+            <p className="status-note error-note">Invois belum dapat diunduh. Silakan coba lagi beberapa saat lagi.</p>
           ) : null}
           <Button
             className="text-button"

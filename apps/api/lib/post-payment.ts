@@ -5,25 +5,25 @@ import { inngest } from "./inngest";
 
 export async function completePostPayment(bookingId: string) {
   const mode = getIntegrationMode();
-  if (mode.backgroundJobMode !== "inline") {
+  if (mode.backgroundJobMode === "inngest") {
     try {
       await inngest.send({ name: "booking/payment.confirmed", data: { bookingId } });
-      return {mode:"async" as const,invoice:"queued" as const,email:"queued" as const};
+      return {mode:"async" as const,invoice:"queued" as const,email:mode.emailProvider === "disabled" ? "disabled" as const : "queued" as const};
     } catch (error) {
       console.error("Post-payment job dispatch failed", error instanceof Error ? error.message : "Unknown error");
-      return {mode:"async" as const,invoice:"failed" as const,email:"failed" as const};
+      return {mode:"async" as const,invoice:"failed" as const,email:mode.emailProvider === "disabled" ? "disabled" as const : "failed" as const};
     }
   }
-  if (mode.appMode !== "demo") throw new Error("Inline post-payment requires APP_MODE=demo.");
+  if (mode.backgroundJobMode === "inline" && mode.appMode !== "demo") throw new Error("Inline post-payment requires APP_MODE=demo.");
   let invoice: "ready" | "failed" = "ready";
-  let email: "preview" | "failed" = "preview";
+  let email: "preview" | "sent" | "failed" | "disabled" = mode.emailProvider === "disabled" ? "disabled" : mode.emailProvider === "resend" ? "sent" : "preview";
   try { await prepareInvoice(bookingId); } catch (error) {
     invoice = "failed";
-    console.error("Demo invoice generation failed", error instanceof Error ? error.message : "Unknown error");
+    console.error("Post-payment invoice generation failed", error instanceof Error ? error.message : "Unknown error");
   }
   try { await prepareConfirmationEmail(bookingId); } catch (error) {
     email = "failed";
-    console.error("Demo email preview failed", error instanceof Error ? error.message : "Unknown error");
+    console.error("Post-payment email preparation failed", error instanceof Error ? error.message : "Unknown error");
   }
-  return {mode:"inline" as const,invoice,email};
+  return {mode:mode.backgroundJobMode,invoice,email};
 }

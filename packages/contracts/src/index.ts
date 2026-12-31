@@ -7,6 +7,23 @@ import {
   whatsappSchema,
 } from "@booking/validation";
 
+export function paymentProofUploadLimits(onVercel: boolean) {
+  const maxMegabytes = onVercel ? 3 : 5;
+  return { maxMegabytes, maxBytes: maxMegabytes * 1024 * 1024 };
+}
+
+export function paymentProofRequestSchema(onVercel: boolean) {
+  const { maxBytes } = paymentProofUploadLimits(onVercel);
+  return z.object({
+    claimedAmount: z.number().int().positive(),
+    fileName: z.string().trim().min(1).max(255),
+    mimeType: z.enum(["image/jpeg", "image/png"]),
+    fileSize: z.number().int().min(1).max(maxBytes),
+    fileDataBase64: z.string().min(1).max(4 * Math.ceil(maxBytes / 3)),
+    turnstileToken: z.string().min(1).optional(),
+  });
+}
+
 export const bookingStatuses = [
   "PENDING", "WAITING_PAYMENT", "CONFIRMED", "CHECKED_IN", "CHECKED_OUT",
   "COMPLETED", "CANCELLED", "EXPIRED",

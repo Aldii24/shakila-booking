@@ -14,7 +14,7 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
-import { API_URL, api, message, rupiah } from "@/lib/api";
+import { API_URL, PAYMENT_PROOF_UPLOAD_LIMIT, api, message, rupiah } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -476,7 +476,7 @@ export function PaymentPage({ bookingCode }: { bookingCode: string }) {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   useEffect(()=>{if(!file||submitted)return;const warnBeforeLeaving=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=""};window.addEventListener("beforeunload",warnBeforeLeaving);return()=>window.removeEventListener("beforeunload",warnBeforeLeaving)},[file,submitted]);
   function selectProof(selected: File | null){if(preview)URL.revokeObjectURL(preview);setFile(selected);setPreview(selected?URL.createObjectURL(selected):"")}
-  async function submitProof(){const token=getBookingAccess(bookingCode);if(!token||!file)return;if(!["image/jpeg","image/png"].includes(file.type)||file.size>5*1024*1024){setError("INVALID_PAYMENT_PROOF");return}setBusy(true);setError("");try{await api(`/public/bookings/${bookingCode}/payments`,{method:"POST",headers:{Authorization:`Booking ${token}`},body:JSON.stringify({claimedAmount:claimedAmount||status?.requiredDpAmount,fileName:file.name,mimeType:file.type,fileSize:file.size,fileDataBase64:await proofToBase64(file),turnstileToken:proofHuman||undefined})});setSubmitted(true);setFile(null);setPreview("");try{localStorage.removeItem(paymentDraftKey(bookingCode))}catch{/* optional draft only */}await refresh()}catch(caught){setError(caught instanceof Error?caught.message:"NETWORK_ERROR");setProofHuman("");setProofChallenge((value)=>value+1)}finally{setBusy(false)}}
+  async function submitProof(){const token=getBookingAccess(bookingCode);if(!token||!file)return;if(!["image/jpeg","image/png"].includes(file.type)||file.size > PAYMENT_PROOF_UPLOAD_LIMIT.maxBytes){setError("INVALID_PAYMENT_PROOF");return}setBusy(true);setError("");try{await api(`/public/bookings/${bookingCode}/payments`,{method:"POST",headers:{Authorization:`Booking ${token}`},body:JSON.stringify({claimedAmount:claimedAmount||status?.requiredDpAmount,fileName:file.name,mimeType:file.type,fileSize:file.size,fileDataBase64:await proofToBase64(file),turnstileToken:proofHuman||undefined})});setSubmitted(true);setFile(null);setPreview("");try{localStorage.removeItem(paymentDraftKey(bookingCode))}catch{/* optional draft only */}await refresh()}catch(caught){setError(caught instanceof Error?caught.message:"NETWORK_ERROR");setProofHuman("");setProofChallenge((value)=>value+1)}finally{setBusy(false)}}
   if(error==="ACCESS_TOKEN_MISSING")return <div className="panel center-card"><h2>Akses reservasi diperlukan</h2><p>Buka booking dengan kode dan kontak Anda.</p><Link className="button" href="/booking/check">Cek booking</Link></div>;
   if(!status)return <div className="panel center-card"><div className="loader"/><p>Memuat perjalanan...</p></div>;
   const effectiveAmount=claimedAmount||status.requiredDpAmount;
@@ -494,6 +494,7 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
     [invoice, setInvoice] = useState<{ status: string; url?: string } | null>(
       null,
     );
+  const [invoiceState, setInvoiceState] = useState<"idle" | "busy" | "failed">("idle");
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -508,13 +509,15 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
   }, [status?.status, bookingCode]);
   const securedFile = async (kind: "invoice" | "email-preview") => {
     const token = getBookingAccess(bookingCode);
-    if (!token) return;
+    if (!token) return false;
     const suffix = kind === "invoice" ? "invoice?download=1" : "email-preview";
     const response = await fetch(
       `${API_URL}/public/bookings/${bookingCode}/${suffix}`,
       { headers: { Authorization: `Booking ${token}` }, cache: "no-store" },
     );
-    if (!response.ok) return;
+    if (!response.ok) return false;
+    // A pending invoice is generated on request; anything but a PDF means it is not ready.
+    if (kind === "invoice" && !response.headers.get("content-type")?.includes("application/pdf")) return false;
     const blob = await response.blob(),
       url = URL.createObjectURL(blob);
     if (kind === "invoice") {
@@ -524,6 +527,12 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
       a.click();
     } else window.open(url, "_blank", "noopener,noreferrer");
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    return true;
+  };
+  const downloadInvoice = async () => {
+    setInvoiceState("busy");
+    const downloaded = await securedFile("invoice").catch(() => false);
+    setInvoiceState(downloaded ? "idle" : "failed");
   };
   if (!status)
     return (
@@ -549,16 +558,20 @@ export function SuccessPage({ bookingCode }: { bookingCode: string }) {
             {status.productName} · {status.startDate}
           </p>
           <p className="status-note">DP yang telah dibayarkan tidak dapat dikembalikan apabila booking dibatalkan.</p>
-          {invoice?.status === "GENERATED" ? (
+          {invoice ? (
             <Button
               className="button"
-              onClick={() => void securedFile("invoice")}
+              disabled={invoiceState === "busy"}
+              onClick={() => void downloadInvoice()}
             >
-              <Download /> Unduh invois
+              <Download /> {invoiceState === "busy" ? "Menyiapkan invois..." : "Unduh invois"}
             </Button>
           ) : (
             <p className="status-note">Invois sedang disiapkan</p>
           )}
+          {invoiceState === "failed" ? (
+            <p className="status-note error-note">Invois belum dapat diunduh. Silakan coba lagi beberapa saat lagi.</p>
+          ) : null}
           <Button
             className="text-button"
             onClick={() => void securedFile("email-preview")}

@@ -10,9 +10,9 @@ export const positiveIntegerSchema = z.int().positive();
 export const idrAmountSchema = z.int().nonnegative();
 
 export const appModeSchema = z.enum(["demo", "production"]);
-export const emailProviderSchema = z.enum(["preview", "resend"]);
+export const emailProviderSchema = z.enum(["disabled", "preview", "resend"]);
 export const invoiceStorageSchema = z.enum(["direct", "r2"]);
-export const backgroundJobModeSchema = z.enum(["inline", "inngest"]);
+export const backgroundJobModeSchema = z.enum(["inline", "request", "inngest"]);
 export const turnstileModeSchema = z.enum(["disabled", "cloudflare"]);
 
 export function getIntegrationMode() {

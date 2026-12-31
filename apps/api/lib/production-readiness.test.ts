@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { productionReadiness } from "./production-readiness";
 
 const names = [
@@ -7,7 +7,7 @@ const names = [
   "R2_SECRET_ACCESS_KEY", "R2_PAYMENT_PROOFS_BUCKET_NAME",
 ] as const;
 
-afterEach(() => { for (const name of names) delete process.env[name]; delete process.env.APP_MODE; delete process.env.TURNSTILE_MODE; });
+afterEach(() => { for (const name of names) delete process.env[name]; delete process.env.APP_MODE; delete process.env.TURNSTILE_MODE; vi.unstubAllEnvs(); });
 
 describe("production readiness", () => {
   it("fails closed when required security configuration is absent", () => {
@@ -24,5 +24,12 @@ describe("production readiness", () => {
     process.env.TURNSTILE_MODE = "cloudflare";
     for (const name of names) process.env[name] = `${name}-configured-value-at-least-thirty-two-characters`;
     expect(productionReadiness().ready).toBe(true);
+  });
+
+  it("requires a dedicated strong secret when Cloudflare schedules maintenance", () => {
+    vi.stubEnv("APP_MODE", "production");
+    vi.stubEnv("BACKGROUND_JOB_MODE", "request");
+    vi.stubEnv("CRON_SECRET", "short");
+    expect(productionReadiness().missing).toContain("CRON_SECRET>=32");
   });
 });

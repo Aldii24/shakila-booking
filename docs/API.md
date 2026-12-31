@@ -1,5 +1,23 @@
 # API Specification
 
+> **Client configuration — 7 October 2026:** `EMAIL_PROVIDER=disabled` skips
+> confirmation emails without delivery or an `EMAIL_SENT` event. Post-payment
+> responses report email as `disabled`; invoice generation remains enabled.
+
+## Scheduled maintenance
+
+`POST /internal/maintenance` is enabled for `BACKGROUND_JOB_MODE=request`.
+It requires `Authorization: Bearer <CRON_SECRET>` with a dedicated secret of at
+least 32 characters. Missing/invalid authorization returns 401 before database
+access. Cloudflare Cron calls it every minute. The existing domain expiration
+service processes up to 100 due bookings per invocation and returns only
+`expiredCount`. `GET` is not supported. Responses use `Cache-Control: no-store`.
+
+> **Vercel hosting compatibility — 7 October 2026:** Payment proof uploads use
+> the shared `@booking/contracts` schema. Images are limited to 3 MiB on Vercel
+> because base64 JSON must fit the platform's 4.5 MB request limit; other hosts
+> retain the existing 5 MiB limit. Both customer forms show the active limit.
+
 ## Admin Web Push
 
 The authenticated Admin namespace exposes:
@@ -4375,27 +4393,16 @@ Mobile layout
 Targetnya nanti Codex bukan cuma tahu **fiturnya harus ada**, tapi juga **bagaimana produk harus terasa ketika dipakai**.
 ## Explicit Product Demo Endpoints
 
-The following endpoints exist only when the corresponding explicit demo adapter is selected. They still mutate authoritative PostgreSQL state and enforce booking access/admin sessions.
+The local demo uses the same protected manual transfer workflow as production.
+Customers upload payment proof, and an authenticated Admin approves or rejects it.
+With `APP_MODE=demo`, proof images are stored in the development PostgreSQL database.
 
 ```text
 POST /api/v1/public/bookings/:bookingCode/payments
-
-Demo settlement uses the same protected payment resource with an explicit body:
-
-```json
-{
-  "action": "complete | fail",
-  "orderId": "DEMO-..."
-}
-```
-
-An empty request body on this endpoint initiates the configured payment provider. The
-`action` form is accepted only by the explicit demo provider and therefore remains
-unavailable when `APP_MODE` is not `demo`.
+POST /api/v1/admin/payment-proofs/:proofId/approve
+POST /api/v1/admin/payment-proofs/:proofId/reject
 GET  /api/v1/public/bookings/:bookingCode/email-preview
 ```
-
-The completion command verifies the server-owned attempt amount, is transactional and idempotent, confirms only an active booking whose required DP threshold is met, and then invokes the configured post-payment adapter. It is never enabled by missing Pakasir configuration: `APP_MODE=demo` and `PAYMENT_PROVIDER=demo` must both be explicit.
 
 With `INVOICE_STORAGE=direct`, the existing authenticated invoice endpoint returns metadata by default and streams a generated PDF when called with `?download=1`. With `EMAIL_PROVIDER=preview`, the email-preview endpoint returns rendered HTML and records a preview event with `delivered: false`.
 

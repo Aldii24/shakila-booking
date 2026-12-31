@@ -2496,15 +2496,11 @@ Timeline
 
 Do not perform Check-In on a far-future live booking if business rules reject early check-in.
 
-Instead, demonstrate Check-In using the seeded:
+Instead, demonstrate Check-In using Hana Fitri's seeded accommodation
+booking (`GLP-YYMMDD-900014`), which is confirmed with a verified DP and scheduled
+for the Jakarta date on which the seed runs. Record the remaining balance in
+Admin before checking in at or after 13.00 WIB on that date.
 
-```text
-Bagas Wicaksono
-```
-
-booking scheduled for current date.
-
-This respects real business rules.
 
 ---
 

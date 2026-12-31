@@ -4,6 +4,7 @@
   "scripts": {
     "build": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run build",
     "dev": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run dev",
+    "dev:check": "node --env-file-if-exists=.env.local scripts/check-dev.mjs",
     "lint": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run lint",
     "typecheck": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run typecheck",
     "test": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run test",

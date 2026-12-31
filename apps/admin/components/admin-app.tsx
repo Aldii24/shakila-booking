@@ -11,6 +11,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   BedDouble,
@@ -235,7 +236,10 @@ export function LoginPage() {
   );
 }
 
+const subscribeToHydration = () => () => {};
+
 function LoginContent() {
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const { t } = useAdminLanguage();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -276,7 +280,7 @@ function LoginContent() {
         </div>
       </section>
       <section className="login-panel">
-        <form className="login-card" onSubmit={submit}>
+        <form className="login-card" method="post" onSubmit={submit}>
           <div className="login-card-head">
             <div>
               <p className="section-kicker">ADMIN SHAKILA GROUP</p>
@@ -296,7 +300,7 @@ function LoginContent() {
             />
           </Field>
           {error ? <div className="ui-alert danger">{error}</div> : null}
-          <Button disabled={busy}>
+          <Button disabled={!hydrated || busy}>
             {busy ? t("login.verifying") : t("login.submit")}
           </Button>
           <small className="login-security">AKSES ADMIN SHAKILA</small>
